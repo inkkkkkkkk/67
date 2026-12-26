@@ -32,7 +32,7 @@ do
             startupGui.ResetOnSpawn=false
             startupGui.DisplayOrder=2147483647
             startupGui.ZIndexBehavior=Enum.ZIndexBehavior.Global
-            startupGui.Parent=CoreGui
+            startupGui.Parent=(gethui and gethui()) or CoreGui
             local function N(c,p,t) local i=Instance.new(c) for k,v in pairs(t or {}) do i[k]=v end i.Parent=p return i end
             local function T(o,d,p,e,dir) local t=TweenService:Create(o,TweenInfo.new(d,e or Enum.EasingStyle.Quad,dir or Enum.EasingDirection.Out),p) t:Play() return t end
             local function S(id,v,p,d) task.delay(d or 0,function() local s=N("Sound",SoundService,{SoundId="rbxassetid://"..id,Volume=v,PlaybackSpeed=p}) pcall(function() s:Play() end) task.delay(4,function() if s then s:Destroy() end end) end) end
@@ -206,23 +206,77 @@ local function startBorderAnimation(window)
     return borderAnimation
 end
 
-local WindUI=loadstring(game:HttpGet("https://github.com/lolssqa/rspy-but-back/releases/download/now/main.lua"))()
+if not Drawing then
+    Drawing={new=function()
+        return {Remove=function() end,Visible=false,Color=Color3.new(1,1,1),Size=16,Thickness=2,Filled=false,Center=true,Outline=true,Font=2,Position=Vector2.new(0,0),Text="",From=Vector2.new(0,0),To=Vector2.new(0,0),Radius=100}
+    end}
+end
+local WindUI=loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/download/1.6.66/main.lua",true))()
 if updateStartupProgress then updateStartupProgress(65) end
-
+pcall(function()
+    WindUI:AddTheme({
+        Name="PinkWhite",
+        Accent=Color3.fromRGB(255,133,192),
+        Dialog=Color3.fromRGB(36,28,34),
+        Outline=Color3.fromRGB(255,184,220),
+        Text=Color3.fromRGB(255,245,250),
+        Placeholder=Color3.fromRGB(255,200,225),
+        Background=Color3.fromRGB(24,20,24),
+        Button=Color3.fromRGB(72,48,62),
+        Icon=Color3.fromRGB(255,210,232),
+        Title=Color3.fromRGB(255,180,215),
+        Author=Color3.fromRGB(255,170,210),
+    })
+end)
 Window=WindUI:CreateWindow({
     Title=gradient("なちょねこ",Color3.fromHex("#FF85C0"),Color3.fromHex("#FFFFFF")),
-    Author=gradient("なちょねこ",Color3.fromHex("#FFB8DC"),Color3.fromHex("#FFE6F2")),
-    IconThemed=true,
+    Author=gradient("@Rebzyyx 司空",Color3.fromHex("#FFB8DC"),Color3.fromHex("#FFE6F2")),
+    Icon="rbxassetid://94424705173576",
+    IconThemed=false,
     Folder="Nachoneko",
+    NewElements=true,
     Transparent=true,
-    Theme="Dark",
+    Theme="PinkWhite",
     SideBarWidth=130,
     HideSearchBar=false,
     ScrollBarEnabled=true,
     Background="rbxassetid://86663541974923",
     BackgroundImageTransparency=.2,
-    User={Enabled=true,Anonymous=false,Callback=function() end},
+    User={
+        Enabled=true,
+        Anonymous=false,
+        Callback=function() end
+    },
 })
+
+pcall(function()
+    Window:Tag({Title="なちょねこ",Radius=20,Color=Color3.fromRGB(255,150,200)})
+end)
+
+local FPSTag=Window:Tag({Title="FPS: 0",Color=Color3.fromRGB(255,170,210)})
+local lastUpdate,frameCount=tick(),0
+RunService.RenderStepped:Connect(function()
+    frameCount+=1
+    local now=tick()
+    if now-lastUpdate>=1 then
+        local fps=math.floor(frameCount/(now-lastUpdate))
+        FPSTag:SetTitle("FPS: "..fps)
+        FPSTag:SetColor(fps>=50 and Color3.fromRGB(0,255,0) or fps>=30 and Color3.fromRGB(255,200,0) or Color3.fromRGB(255,0,0))
+        frameCount,lastUpdate=0,now
+    end
+end)
+
+local PingTag=Window:Tag({Title="Ping: 0ms",Color=Color3.fromRGB(255,190,225)})
+task.spawn(function()
+    while true do
+        local s,ping=pcall(function() return math.floor(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()) end)
+        if s and ping then
+            PingTag:SetTitle("Ping: "..ping.."ms")
+            PingTag:SetColor(ping<=50 and Color3.fromRGB(0,255,0) or ping<=100 and Color3.fromRGB(255,200,0) or ping<=200 and Color3.fromRGB(255,150,0) or Color3.fromRGB(255,0,0))
+        end
+        task.wait(2)
+    end
+end)
 
 task.spawn(function()
     local offset=0
@@ -237,52 +291,80 @@ task.spawn(function()
             ColorSequenceKeypoint.new(1,c1:Lerp(c3,(math.sin(offset*math.pi*2+math.pi)+1)/2)),
         })
         pcall(function()
-            Window:EditOpenButton({Title="なちょねこ",Icon="cat",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1,Color=seq})
+            Window:EditOpenButton({Title="なちょねこ",Icon="rbxassetid://94424705173576",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1.4,Color=seq,IconThemed=false})
         end)
     end
 end)
 
-local timeTag=Window:Tag({Title="なちょねこ",Icon="heart",Radius=20,Color=Color3.fromRGB(255,150,200),TextColor=Color3.new(1,1,1)})
-local FPSTag=Window:Tag({Title="FPS: 0",Color=Color3.fromRGB(255,170,210)})
-local lastUpdate,frameCount=tick(),0
-RunService.RenderStepped:Connect(function()
-    frameCount+=1
-    local now=tick()
-    if now-lastUpdate>=1 then
-        local fps=math.floor(frameCount/(now-lastUpdate))
-        FPSTag:SetTitle("FPS: "..fps)
-        FPSTag:SetColor(fps>=50 and Color3.fromRGB(0,255,0) or fps>=30 and Color3.fromRGB(255,200,0) or Color3.fromRGB(255,0,0))
-        frameCount,lastUpdate=0,now
-    end
-end)
-local PingTag=Window:Tag({Title="Ping: 0ms",Color=Color3.fromRGB(255,190,225)})
-task.spawn(function()
-    while true do
-        local s,ping=pcall(function() return math.floor(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()) end)
-        if s and ping then
-            PingTag:SetTitle("Ping: "..ping.."ms")
-            PingTag:SetColor(ping<=50 and Color3.fromRGB(0,255,0) or ping<=100 and Color3.fromRGB(255,200,0) or ping<=200 and Color3.fromRGB(255,150,0) or Color3.fromRGB(255,0,0))
-        end
-        task.wait(2)
-    end
-end)
-Window:SetToggleKey(Enum.KeyCode.F,true)
-task.spawn(function()
-    task.wait(.5)
-    if createBorder(Window) then startBorderAnimation(Window) borderInitialized=true end
-    StartFontEnforcer()
-end)
-local origOpen=Window.Open
-Window.Open=function(...)
-    local r=origOpen(...)
-    if borderInitialized and not borderAnimation then task.wait(.1) startBorderAnimation(Window) end
-    return r
+pcall(function() Window:SetToggleKey(Enum.KeyCode.F,true) end)
+local uiBlur=Instance.new("BlurEffect")
+uiBlur.Name="Nachoneko_UIOpenBlur"
+uiBlur.Size=0
+uiBlur.Parent=Lighting
+local function setUIOpenBlur(open)
+    TweenService:Create(uiBlur,TweenInfo.new(.3,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=open and 14 or 0}):Play()
 end
-Window:OnClose(function() if borderAnimation then borderAnimation:Disconnect() borderAnimation=nil end end)
+if Window.Open then
+    local _open=Window.Open
+    Window.Open=function(...)
+        local r=_open(...)
+        setUIOpenBlur(true)
+        return r
+    end
+end
+if Window.Close then
+    local _close=Window.Close
+    Window.Close=function(...)
+        local r=_close(...)
+        setUIOpenBlur(false)
+        return r
+    end
+end
+pcall(function()
+    Window:OnClose(function() setUIOpenBlur(false) end)
+end)
+task.delay(.2,function()
+    if Window.UIElements and Window.UIElements.Main and Window.UIElements.Main.Visible then
+        setUIOpenBlur(true)
+    end
+end)
+task.spawn(function()
+    task.wait(.45)
+    pcall(function()
+    local function bigIcon(parent)
+        if not parent then return end
+        for _,obj in ipairs(parent:GetDescendants()) do
+            if obj:IsA("ImageLabel") and obj.Image=="rbxassetid://94424705173576" then
+                if not obj:FindFirstChild("IconScale") then
+                    local s=Instance.new("UIScale")
+                    s.Name="IconScale"
+                    s.Scale=1.45
+                    s.Parent=obj
+                end
+            end
+        end
+    end
+    if Window.UIElements and Window.UIElements.Main then
+        Window.UIElements.Main.ClipsDescendants=false
+        bigIcon(Window.UIElements.Main)
+    end
+end)
+    if createBorder(Window) then startBorderAnimation(Window) borderInitialized=true end
+    pcall(StartFontEnforcer)
+end)
 
 if updateStartupProgress then updateStartupProgress(82) end
 local C=Window
-local D=C
+
+local D=setmetatable({},{__index=function(_,k)
+    if k=="Tab" then
+        return function(_,opts)
+            opts.Title=gradient(opts.Title,Color3.fromHex("#FF9BCB"),Color3.fromHex("#FFFFFF"))
+            return C:Tab(opts)
+        end
+    end
+    return C[k]
+end})
 
 local Z=D:Tab({Title="公告",Icon="bell"})
 Z:Paragraph({
@@ -342,7 +424,7 @@ E:Toggle({Title="X光",Value=false,Callback=function(v)
     xrayenabled=v
     if v then
         for _,obj in pairs(workspace:GetDescendants()) do
-            if obj:IsA("BasePart") and not obj:IsDescendantOf(LocalPlayer.Character or workspace) then
+            if obj:IsA("BasePart") and (not LocalPlayer.Character or not obj:IsDescendantOf(LocalPlayer.Character)) then
                 originaltransparencies[obj]=obj.Transparency
                 obj.Transparency=xraytransparency
             end
@@ -503,10 +585,12 @@ local function updateesp()
         for uid,h in pairs(activehighlights) do
             if h then
                 local tp=Players:GetPlayerByUserId(uid)
-                if tp then h.OutlineColor=getESPColor(tp,espconfig.outlinecolor,espconfig.rainbowoutline) h.FillColor=getESPColor(tp,espconfig.outlinefillcolor,espconfig.rainbowoutline) end
+                if tp then
+                    h.OutlineColor=getESPColor(tp,espconfig.outlinecolor,espconfig.rainbowoutline)
+                    h.FillColor=getESPColor(tp,espconfig.outlinefillcolor,espconfig.rainbowoutline)
+                end
             end
         end
-            end
     end
 end
 local function createtracers()
@@ -871,6 +955,7 @@ task.spawn(function()
 end)
 if finishStartup then task.spawn(finishStartup) end
 end,function(e)
+    warn("[なちょねこ] 错误:",e)
     local errorText=tostring(e):sub(1,100)
     if updateStartupProgress then pcall(updateStartupProgress,100) end
     pcall(function() A:SetCore("SendNotification",{Title="なちょねこ错误",Text=errorText,Duration=5}) end)
